@@ -3,6 +3,8 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { SevenPawsPet } from "./pet/sevenPaws.ts";
+import { installUltramanCat } from "./ultraman/createCat.ts";//2026-12-3
+//import { createCat } from './cat/ultraman.ts';   // 原: from './pet/sevenPaws.ts'//2026-12-3
 import { COATS } from "./pet/coats";
 import { ReminderController } from "./reminder.ts";
 import { defaultSettings } from "./defaults";
@@ -111,6 +113,7 @@ function runDemo() {
   window.setTimeout(type, 500);
 }
 
+
 async function boot() {
   if (!isTauri) {
     document.documentElement.style.background = "#f6d97a";
@@ -148,6 +151,8 @@ async function boot() {
   applyStreamBackdrop();
 
   try {
+    // ② boot() 里、try { scene = new SevenPawsPet(...) 之前加：2020-12-3
+    installUltramanCat();//2020-12-3
     scene = new SevenPawsPet(stage, sceneSettings(), customCats, (regions) => {
       if (isTauri) void invoke("set_hit_regions", { regions });
     }, win7Mode, true);
@@ -160,7 +165,9 @@ async function boot() {
   if (win7Mode) {
     void invoke("win7_debug_log", { message: "frontend:scene_created" }).catch(() => undefined);
   }
-
+  (regions) => invoke('set_hit_regions', { regions }).catch(() => {}),
+  { keyboardTexture: null, keyboardMaskTexture: null });
+  //2026-12-3
   bindPointer();
   listenGlobalKeysForDev();
   syncReminder();
